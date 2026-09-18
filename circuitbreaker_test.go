@@ -7,6 +7,8 @@ import (
 
 	"github.com/afex/hystrix-go/hystrix"
 	cep21circuit "github.com/cep21/circuit/v3"
+	"github.com/cinar/resile"
+	resilecircuit "github.com/cinar/resile/circuit"
 	eapachebreaker "github.com/eapache/go-resiliency/breaker"
 	"github.com/exaring/hoglet"
 	"github.com/failsafe-go/failsafe-go"
@@ -135,6 +137,23 @@ func BenchmarkCircuitBreaker_FailsafeGo(b *testing.B) {
 			_, err := simpleCall()
 			return err
 		}, breaker)
+	}
+}
+
+func BenchmarkCircuitBreaker_Resile(b *testing.B) {
+	cb := resilecircuit.New(resilecircuit.Config{
+		WindowType:           resilecircuit.WindowCountBased,
+		WindowSize:           100,
+		FailureRateThreshold: 50.0,
+		MinimumCalls:         10,
+		ResetTimeout:         30 * time.Second,
+	})
+
+	for b.Loop() {
+		resile.Do(context.Background(), func(ctx context.Context) (any, error) {
+			_, err := simpleCall()
+			return nil, err
+		}, resile.WithCircuitBreaker(cb))
 	}
 }
 

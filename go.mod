@@ -22,6 +22,8 @@ require (
 	golang.org/x/exp v0.0.0-20230113213754-f9f960f08ad4
 )
 
+require github.com/cinar/resile v1.0.6 // indirect
+
 require (
 	github.com/beorn7/perks v0.0.0-20180321164747-3a771d992973 // indirect
 	github.com/bits-and-blooms/bitset v1.13.0 // indirect
