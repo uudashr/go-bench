@@ -9,7 +9,7 @@ import (
 	cep21circuit "github.com/cep21/circuit/v3"
 	"github.com/cinar/resile"
 	resilecircuit "github.com/cinar/resile/circuit"
-	eapachebreaker "github.com/eapache/go-resiliency/breaker"
+	resiliencybreaker "github.com/eapache/go-resiliency/breaker"
 	"github.com/exaring/hoglet"
 	"github.com/failsafe-go/failsafe-go"
 	failsafebreaker "github.com/failsafe-go/failsafe-go/circuitbreaker"
@@ -51,8 +51,7 @@ func BenchmarkCircuitBreaker_GoBreaker(b *testing.B) {
 func BenchmarkCircuitBreaker_HandyBreaker(b *testing.B) {
 	cb := breaker.NewBreaker(0.05)
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if !cb.Allow() {
 			continue
 		}
@@ -82,6 +81,7 @@ func BenchmarkCircuitBreaker_RubyistBreaker(b *testing.B) {
 func BenchmarkCircuitBreaker_Cep21Circuit(b *testing.B) {
 	cb := cep21circuit.NewCircuitFromConfig("simpleCall", cep21circuit.Config{})
 
+	b.ResetTimer()
 	for b.Loop() {
 		cb.Run(context.Background(), func(ctx context.Context) error {
 			_, err := simpleCall()
@@ -90,8 +90,8 @@ func BenchmarkCircuitBreaker_Cep21Circuit(b *testing.B) {
 	}
 }
 
-func BenchmarkCircuitBreaker_GoResiliency(b *testing.B) {
-	cb := eapachebreaker.New(5, 10, 5*time.Second)
+func BenchmarkCircuitBreaker_GoResiliencyBreaker(b *testing.B) {
+	cb := resiliencybreaker.New(5, 10, 5*time.Second)
 
 	for b.Loop() {
 		cb.Run(func() error {

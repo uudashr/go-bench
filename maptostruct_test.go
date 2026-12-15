@@ -13,7 +13,6 @@ func BenchmarkMapToStruct_mapstructure(b *testing.B) {
 		"age_in_years": float64(30),
 	}
 
-	b.ResetTimer()
 	for b.Loop() {
 		var p Person
 
@@ -38,12 +37,11 @@ func BenchmarkMapToStruct_mapstructure(b *testing.B) {
 }
 
 func BenchmarkMapToStruct_json(b *testing.B) {
-	m := map[string]interface{}{
+	m := map[string]any{
 		"name":         "John Doe",
 		"age_in_years": float64(30),
 	}
 
-	b.ResetTimer()
 	for b.Loop() {
 		var p Person
 

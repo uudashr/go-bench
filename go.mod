@@ -21,7 +21,6 @@ require (
 	github.com/sony/gobreaker v0.5.0
 	github.com/streadway/handy v0.0.0-20200128134331-0f66f006fb2e
 	go.uber.org/zap v1.24.0
-	golang.org/x/exp v0.0.0-20230113213754-f9f960f08ad4
 )
 
 require (

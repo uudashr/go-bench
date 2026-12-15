@@ -1,23 +1,22 @@
 package bench_test
 
 import (
-	"fmt"
-	"os"
+	"io"
 	"testing"
 	"time"
+
+	"log/slog"
 
 	"github.com/sirupsen/logrus"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
-	"golang.org/x/exp/slog"
 
 	gokitlog "github.com/go-kit/log"
 	"github.com/go-kit/log/level"
 )
 
 func BenchmarkLog_LogrusDebugLevel(b *testing.B) {
-	logger, cleanUp := setupLogrusLogger()
-	defer cleanUp()
+	logger := setupLogrusLogger()
 
 	for b.Loop() {
 		logger.WithFields(logrus.Fields{
@@ -30,9 +29,7 @@ func BenchmarkLog_LogrusDebugLevel(b *testing.B) {
 	}
 }
 func BenchmarkLog_LogrusInfoLevel(b *testing.B) {
-	logger, cleanUp := setupLogrusLogger()
-	defer cleanUp()
-
+	logger := setupLogrusLogger()
 	logger.SetLevel(logrus.InfoLevel)
 
 	for b.Loop() {
@@ -47,8 +44,7 @@ func BenchmarkLog_LogrusInfoLevel(b *testing.B) {
 }
 
 func BenchmarkLog_GokitDebugLevel(b *testing.B) {
-	logger, cleanUp := setupGokitLogger()
-	defer cleanUp()
+	logger := setupGokitLogger()
 
 	for b.Loop() {
 		level.Info(logger).Log(
@@ -64,8 +60,7 @@ func BenchmarkLog_GokitDebugLevel(b *testing.B) {
 }
 
 func BenchmarkLog_GokitInfoLevel(b *testing.B) {
-	logger, cleanUp := setupGokitLogger()
-	defer cleanUp()
+	logger := setupGokitLogger()
 
 	logger = level.NewFilter(logger, level.AllowInfo())
 
@@ -83,8 +78,7 @@ func BenchmarkLog_GokitInfoLevel(b *testing.B) {
 }
 
 func BenchmarkLog_SlogDebugLevel(b *testing.B) {
-	logger, cleanUp := setupSlogLogger(slog.HandlerOptions{Level: slog.LevelDebug})
-	defer cleanUp()
+	logger := setupSlogLogger(&slog.HandlerOptions{Level: slog.LevelDebug})
 
 	for b.Loop() {
 		logger.Info("Hello, World!", slog.String("name", "Nuruddin Ashr"))
@@ -93,8 +87,7 @@ func BenchmarkLog_SlogDebugLevel(b *testing.B) {
 }
 
 func BenchmarkLog_SlogInfoLevel(b *testing.B) {
-	logger, cleanUp := setupSlogLogger(slog.HandlerOptions{Level: slog.LevelInfo})
-	defer cleanUp()
+	logger := setupSlogLogger(&slog.HandlerOptions{Level: slog.LevelInfo})
 
 	for b.Loop() {
 		logger.Info("Hello, World!", slog.String("name", "Nuruddin Ashr"))
@@ -103,8 +96,7 @@ func BenchmarkLog_SlogInfoLevel(b *testing.B) {
 }
 
 func BenchmarkLog_ZapDebugLevel(b *testing.B) {
-	logger, cleanUp := setupZapLogger(zap.DebugLevel)
-	defer cleanUp()
+	logger := setupZapLogger(zap.DebugLevel)
 
 	for b.Loop() {
 		logger.Info("Hello, World!", zap.String("name", "Nuruddin Ashr"))
@@ -114,8 +106,7 @@ func BenchmarkLog_ZapDebugLevel(b *testing.B) {
 }
 
 func BenchmarkLog_ZapInfoLevel(b *testing.B) {
-	logger, cleanUp := setupZapLogger(zap.InfoLevel)
-	defer cleanUp()
+	logger := setupZapLogger(zap.InfoLevel)
 
 	for b.Loop() {
 		logger.Info("Hello, World!", zap.String("name", "Nuruddin Ashr"))
@@ -124,77 +115,36 @@ func BenchmarkLog_ZapInfoLevel(b *testing.B) {
 	}
 }
 
-func setupLogrusLogger() (*logrus.Logger, func()) {
-	f, err := os.CreateTemp("", "logbench.*.log")
-	if err != nil {
-		panic(fmt.Sprint("Fail to create temp file:", err))
-	}
-
+func setupLogrusLogger() *logrus.Logger {
 	logger := logrus.New()
-	logger.SetOutput(f)
+	logger.SetOutput(io.Discard)
 	logger.SetLevel(logrus.DebugLevel)
 	logger.SetFormatter(&logrus.JSONFormatter{})
 
-	cleanUp := func() {
-		f.Close()
-		os.Remove(f.Name())
-	}
-	return logger, cleanUp
+	return logger
 }
 
-func setupGokitLogger() (gokitlog.Logger, func()) {
-	f, err := os.CreateTemp("", "logbench.*.log")
-	if err != nil {
-		panic(fmt.Sprint("Fail to create temp file:", err))
-	}
-
-	logger := gokitlog.NewJSONLogger(f)
-	gokitlog.With(logger, "time", gokitlog.TimestampFormat(time.Now, time.RFC3339))
-
-	cleanUp := func() {
-		f.Close()
-		os.Remove(f.Name())
-	}
-	return logger, cleanUp
+func setupGokitLogger() gokitlog.Logger {
+	logger := gokitlog.NewJSONLogger(io.Discard)
+	logger = gokitlog.With(logger, "time", gokitlog.TimestampFormat(time.Now, time.RFC3339))
+	return logger
 }
 
-func setupSlogLogger(opts slog.HandlerOptions) (*slog.Logger, func()) {
-	f, err := os.CreateTemp("", "logbench.*.log")
-	if err != nil {
-		panic(fmt.Sprint("Fail to create temp file:", err))
-	}
-
-	handler := opts.NewJSONHandler(f)
-
-	cleanUp := func() {
-		f.Close()
-		os.Remove(f.Name())
-	}
-
+func setupSlogLogger(opts *slog.HandlerOptions) *slog.Logger {
+	handler := slog.NewJSONHandler(io.Discard, opts)
 	logger := slog.New(handler)
-	return logger, cleanUp
+	return logger
 }
 
-func setupZapLogger(level zapcore.Level) (*zap.Logger, func()) {
-	f, err := os.CreateTemp("", "logbench.*.log")
-	if err != nil {
-		panic(fmt.Sprint("Fail to create temp file:", err))
-	}
-
+func setupZapLogger(level zapcore.Level) *zap.Logger {
 	ec := zap.NewProductionEncoderConfig()
 	ec.EncodeTime = zapcore.ISO8601TimeEncoder
 
 	jsonEncoder := zapcore.NewJSONEncoder(ec)
 	core := zapcore.NewTee(
-		zapcore.NewCore(jsonEncoder, zapcore.AddSync(f), level),
+		zapcore.NewCore(jsonEncoder, zapcore.AddSync(io.Discard), level),
 	)
 
 	logger := zap.New(core)
-
-	cleanUp := func() {
-		f.Close()
-		os.Remove(f.Name())
-	}
-
-	return logger, cleanUp
+	return logger
 }

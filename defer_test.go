@@ -9,6 +9,7 @@ import (
 func doNoDefer(t *int) {
 	fmt.Fprintln(io.Discard, "Main logic")
 
+	*t++
 	fmt.Fprintln(io.Discard, "Closure")
 }
 
@@ -16,6 +17,7 @@ func doNoDeferClosureFunc(t *int) {
 	fmt.Fprintln(io.Discard, "Main logic")
 
 	func() {
+		*t++
 		fmt.Fprintln(io.Discard, "Closure")
 	}()
 }

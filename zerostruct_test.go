@@ -45,14 +45,3 @@ func BenchmarkZeroStructCheck_reflection(b *testing.B) {
 		_ = zero
 	}
 }
-
-func BenchmarkZeroStructCheck_fieldCheck(b *testing.B) {
-	var userProfile UserProfile
-	for b.Loop() {
-		var zero bool
-		if userProfile.FirstName == "" { // use FirstName as zero check
-			zero = true
-		}
-		_ = zero
-	}
-}

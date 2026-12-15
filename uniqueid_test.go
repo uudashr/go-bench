@@ -17,14 +17,13 @@ import (
 
 func BenchmarkUniqueID_UUID_Google_V4(b *testing.B) {
 	for b.Loop() {
-		s := googleuuid.New().String()
-		_ = s
+		strSink = googleuuid.New().String()
 	}
 }
 
 func BenchmarkUniqueID_UUID_Google_V7(b *testing.B) {
 	for b.Loop() {
-		googleuuid.NewV7()
+		strSink = googleuuid.Must(googleuuid.NewV7()).String()
 	}
 }
 
@@ -34,14 +33,13 @@ func BenchmarkUniqueID_UUID_Hashicorp(b *testing.B) {
 		if err != nil {
 			b.Fatal("Fail to generate UUID:", err)
 		}
-		_ = s
+		strSink = s
 	}
 }
 
 func BenchmarkUniqueID_UUID_Satori_V4(b *testing.B) {
 	for b.Loop() {
-		s := satoriuuid.NewV4().String()
-		_ = s
+		strSink = satoriuuid.NewV4().String()
 	}
 }
 
@@ -51,7 +49,7 @@ func BenchmarkUniqueID_UUID_Custom(b *testing.B) {
 		if err != nil {
 			b.Fatal("Fail to generate UUID:", err)
 		}
-		_ = s
+		strSink = s
 	}
 }
 
@@ -64,15 +62,13 @@ func BenchmarkUniqueID_UUID_BuiltIn_V4(b *testing.B) {
 
 func BenchmarkUniqueID_UUID_BuiltIn_V7(b *testing.B) {
 	for b.Loop() {
-		s := uuid.NewV7().String()
-		_ = s
+		strSink = uuid.NewV7().String()
 	}
 }
 
 func BenchmarkUniqueID_XID(b *testing.B) {
 	for b.Loop() {
-		s := xid.New().String()
-		_ = s
+		strSink = xid.New().String()
 	}
 }
 

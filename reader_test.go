@@ -9,73 +9,66 @@ import (
 	"testing"
 )
 
+const jsonFile = "testdata/json/error.json"
+
+func openJSONFile(b *testing.B) *os.File {
+	b.Helper()
+
+	f, err := os.Open(jsonFile)
+	if err != nil {
+		b.Fatal(err)
+	}
+
+	b.Cleanup(func() { f.Close() })
+
+	return f
+}
+
 func BenchmarkReadReader_readAllJSONString(b *testing.B) {
+	f := openJSONFile(b)
+
 	for b.Loop() {
-		b.StopTimer()
-		f, err := os.Open("testdata/json/error.json")
-		if err != nil {
+		if _, err := f.Seek(0, io.SeekStart); err != nil {
 			b.Fatal(err)
 		}
-		b.StartTimer()
 
 		out, err := io.ReadAll(f)
 		if err != nil {
 			b.Fatal(err)
 		}
 
-		s := string(out)
-		_ = s
-
-		b.StopTimer()
-		f.Close()
-		b.StartTimer()
+		strSink = string(out)
 	}
 }
 
 func BenchmarkReadReader_stringsBuilderJSON(b *testing.B) {
+	f := openJSONFile(b)
+
 	for b.Loop() {
-		b.StopTimer()
-		f, err := os.Open("testdata/json/error.json")
-		if err != nil {
+		if _, err := f.Seek(0, io.SeekStart); err != nil {
 			b.Fatal(err)
 		}
-		b.StartTimer()
 
 		var sb strings.Builder
-		_, err = io.Copy(&sb, f)
+		_, err := io.Copy(&sb, f)
 		if err != nil {
 			b.Fatal(err)
 		}
 
-		s := sb.String()
-		_ = s
-
-		b.StopTimer()
-		f.Close()
-		b.StartTimer()
+		strSink = sb.String()
 	}
 }
 
 func BenchmarkReadReader_bytesBufferJSONString(b *testing.B) {
+	f := openJSONFile(b)
+
 	for b.Loop() {
-		b.StopTimer()
-		f, err := os.Open("testdata/json/error.json")
-		if err != nil {
-			b.Fatal(err)
-		}
-		b.StartTimer()
-
 		var buf bytes.Buffer
-		_, err = buf.ReadFrom(f)
+		_, err := buf.ReadFrom(f)
 		if err != nil {
 			b.Fatal(err)
 		}
 
-		s := buf.String()
-		_ = s
-
-		b.StopTimer()
-		f.Close()
-		b.StartTimer()
+		strSink = buf.String()
 	}
 }

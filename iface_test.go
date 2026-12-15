@@ -9,14 +9,14 @@ import (
 func BenchmarkFuncCall(b *testing.B) {
 	for b.Loop() {
 		stat := Binary(200)
-		_ = stringCall(stat)
+		strSink = stringCall(stat)
 	}
 }
 
 func BenchmarkFuncCallIface(b *testing.B) {
 	for b.Loop() {
 		b := Binary(200)
-		_ = stringCallIface(b)
+		strSink = stringCallIface(b)
 	}
 }
 
