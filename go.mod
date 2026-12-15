@@ -1,15 +1,17 @@
 module github.com/uudashr/go-bench
 
-go 1.26
+go 1.27
 
 require (
 	github.com/afex/hystrix-go v0.0.0-20180502004556-fa1af6a1f4f5
 	github.com/cep21/circuit/v3 v3.2.2
+	github.com/cinar/resile v1.0.6
 	github.com/eapache/go-resiliency v1.3.0
 	github.com/exaring/hoglet v0.2.2
 	github.com/failsafe-go/failsafe-go v0.6.8
 	github.com/go-kit/log v0.2.1
-	github.com/google/uuid v1.3.0
+	github.com/go-viper/mapstructure/v2 v2.2.1
+	github.com/google/uuid v1.6.0
 	github.com/hashicorp/go-uuid v1.0.3
 	github.com/rs/xid v1.4.0
 	github.com/rubyist/circuitbreaker v2.2.1+incompatible
@@ -22,15 +24,12 @@ require (
 	golang.org/x/exp v0.0.0-20230113213754-f9f960f08ad4
 )
 
-require github.com/cinar/resile v1.0.6
-
 require (
 	github.com/beorn7/perks v0.0.0-20180321164747-3a771d992973 // indirect
 	github.com/bits-and-blooms/bitset v1.13.0 // indirect
 	github.com/cenk/backoff v2.2.1+incompatible // indirect
 	github.com/facebookgo/clock v0.0.0-20150410010913-600d898af40a // indirect
 	github.com/go-logfmt/logfmt v0.5.1 // indirect
-	github.com/go-viper/mapstructure/v2 v2.2.1
 	github.com/golang/protobuf v1.2.0 // indirect
 	github.com/gopherjs/gopherjs v0.0.0-20200217142428-fce0ec30dd00 // indirect
 	github.com/kr/text v0.2.0 // indirect

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"testing"
+	"uuid"
 
 	hashicorpuuid "github.com/hashicorp/go-uuid"
 	"github.com/rs/xid"
@@ -14,10 +15,16 @@ import (
 	googleuuid "github.com/google/uuid"
 )
 
-func BenchmarkUniqueID_UUID_Google(b *testing.B) {
+func BenchmarkUniqueID_UUID_Google_V4(b *testing.B) {
 	for b.Loop() {
 		s := googleuuid.New().String()
 		_ = s
+	}
+}
+
+func BenchmarkUniqueID_UUID_Google_V7(b *testing.B) {
+	for b.Loop() {
+		googleuuid.NewV7()
 	}
 }
 
@@ -31,7 +38,7 @@ func BenchmarkUniqueID_UUID_Hashicorp(b *testing.B) {
 	}
 }
 
-func BenchmarkUniqueID_UUID_Satori(b *testing.B) {
+func BenchmarkUniqueID_UUID_Satori_V4(b *testing.B) {
 	for b.Loop() {
 		s := satoriuuid.NewV4().String()
 		_ = s
@@ -44,6 +51,20 @@ func BenchmarkUniqueID_UUID_Custom(b *testing.B) {
 		if err != nil {
 			b.Fatal("Fail to generate UUID:", err)
 		}
+		_ = s
+	}
+}
+
+func BenchmarkUniqueID_UUID_BuiltIn_V4(b *testing.B) {
+	for b.Loop() {
+		s := uuid.New().String()
+		_ = s
+	}
+}
+
+func BenchmarkUniqueID_UUID_BuiltIn_V7(b *testing.B) {
+	for b.Loop() {
+		s := uuid.NewV7().String()
 		_ = s
 	}
 }
