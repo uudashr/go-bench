@@ -8,6 +8,7 @@ import (
 	"uuid"
 
 	hashicorpuuid "github.com/hashicorp/go-uuid"
+	"github.com/oklog/ulid/v2"
 	"github.com/rs/xid"
 
 	satoriuuid "github.com/satori/go.uuid"
@@ -69,6 +70,12 @@ func BenchmarkUniqueID_UUID_BuiltIn_V7(b *testing.B) {
 func BenchmarkUniqueID_XID(b *testing.B) {
 	for b.Loop() {
 		strSink = xid.New().String()
+	}
+}
+
+func BenchmarkUniqueID_ULID(b *testing.B) {
+	for b.Loop() {
+		strSink = ulid.Make().String()
 	}
 }
 

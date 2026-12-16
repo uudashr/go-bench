@@ -13,6 +13,7 @@ require (
 	github.com/go-viper/mapstructure/v2 v2.2.1
 	github.com/google/uuid v1.6.0
 	github.com/hashicorp/go-uuid v1.0.3
+	github.com/oklog/ulid/v2 v2.1.2
 	github.com/rs/xid v1.4.0
 	github.com/rubyist/circuitbreaker v2.2.1+incompatible
 	github.com/satori/go.uuid v1.2.0
